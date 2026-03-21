@@ -1,12 +1,53 @@
 package p21
 
-use p21@npinto21/ftxui@v1
+use p21.npinto21.ftxui
 
 @"Module=%ftxui.Version, upstream=%ftxui.Upstream"\
 
 screen := ftxui.ScreenInteractive()
-txt := ftxui.Text("Ola FTXUI")
-ui := ftxui.Border(ftxui.VBox([txt]))
+search_input := ftxui.Input("Search module")
+status_text := ftxui.DynamicText("Status: idle")
+result_text := ftxui.DynamicText("Result: waiting for submit")
+log_text := ftxui.DynamicText("Type in the input, then press Enter")
+
+func onInput(evt: obj) {
+    ftxui.SetText(status_text, "Status: typing")
+    ftxui.SetText(log_text, evt.value)
+}
+
+func onSearch(evt: obj) {
+    query := ftxui.InputValue(search_input)
+    if (query == "") {
+        ftxui.SetText(status_text, "Status: empty query")
+        ftxui.SetText(result_text, "Result: nothing to process")
+        ftxui.SetText(log_text, "Search submitted with an empty query")
+    } else {
+        ftxui.SetText(status_text, "Status: processing")
+        ftxui.SetText(result_text, query)
+        ftxui.SetText(log_text, "Search submitted")
+    }
+}
+
+search_input = ftxui.OnChange(search_input, onInput)
+search_input = ftxui.OnEnter(search_input, onSearch)
+
+ui := ftxui.Border(ftxui.ContainerVertical([
+    ftxui.Text("Pinto21 FTXUI callback demo"),
+    ftxui.Text(""),
+    search_input,
+    ftxui.Text(""),
+    status_text,
+    result_text,
+    log_text,
+    ftxui.Text(""),
+    ftxui.Text("Press Enter in the input to submit"),
+    ftxui.Text("Press q or Esc to exit")
+]))
 
 ftxui.Render(screen, ui)
 ftxui.Loop(screen)
+
+@"search.value=%1", ftxui.InputValue(search_input)\
+@"status=%1", ftxui.TextValue(status_text)\
+@"result=%1", ftxui.TextValue(result_text)\
+@"log=%1", ftxui.TextValue(log_text)\

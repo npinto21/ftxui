@@ -9,6 +9,7 @@ int p21_module_ftxui_invoke(
     const char *func_name,
     Value *args,
     int arg_count,
+    const ModuleNativeHostApi *host,
     ModuleNativeInvokeResult *result
 );
 

@@ -13,8 +13,31 @@ Current public API:
 - `App()`
 - `ScreenInteractive()`
 - `Text(value)`
+- `DynamicText(value)`
 - `VBox(items)`
 - `HBox(items)`
+- `Button(label)`
+- `Input(value)`
+- `Checkbox(label, checked)`
+- `Menu(items, selected)`
+- `ContainerVertical(items)`
+- `ContainerHorizontal(items)`
+- `ButtonPressCount(node)`
+- `ButtonWasPressed(node)`
+- `InputValue(node)`
+- `InputChanged(node)`
+- `CheckboxChecked(node)`
+- `CheckboxChanged(node)`
+- `TextValue(node)`
+- `SetText(node, value)`
+- `OnClick(node, handler)`
+- `OnChange(node, handler)`
+- `OnEnter(node, handler)`
+- `Event(node)`
+- `WidgetKind(node)`
+- `MenuSelected(node)`
+- `MenuSelectedLabel(node)`
+- `MenuChanged(node)`
 - `Border(node)`
 - `Render(app, node)`
 - `Loop(app)`
@@ -25,9 +48,14 @@ Current public constants:
 
 Current render model:
 - `App()` and `ScreenInteractive()` both produce valid render targets for the current bridge
-- `Render(target, node)` renders into the chosen target
-- `Loop(target)` prints the most recently rendered frame
+- `Text()`, `VBox()`, and `HBox()` are DOM-oriented building blocks
+- `DynamicText()` is a mutable text node for simple state-driven rerendering
+- `Button()`, `Input()`, `Checkbox()`, `Menu()`, `ContainerVertical()`, and `ContainerHorizontal()` are component-oriented building blocks
+- `Border()` and `Render()` accept both DOM nodes and interactive components
+- `Loop(target)` starts a real `ScreenInteractive` loop when running in a real terminal
+- in non-interactive environments, `Loop(target)` falls back to printing the most recently rendered frame once
 - for clarity, prefer using the same target for both `Render(...)` and `Loop(...)`
+- `Input()` is configured as single-line input in the current bridge
 
 ## Normal Usage
 
@@ -41,12 +69,62 @@ use p21@npinto21/ftxui@v1
 @"Module=%ftxui.Version, upstream=%ftxui.Upstream"\
 
 screen := ftxui.ScreenInteractive()
-txt := ftxui.Text("Hello from FTXUI")
-ui := ftxui.Border(ftxui.VBox([txt]))
+search_input := ftxui.Input("Search module")
+status_text := ftxui.DynamicText("Status: idle")
+result_text := ftxui.DynamicText("Result: waiting for submit")
+log_text := ftxui.DynamicText("Type in the input, then press Enter")
+
+func onInput(evt: obj) {
+    ftxui.SetText(status_text, "Status: typing")
+    ftxui.SetText(log_text, evt.value)
+}
+
+func onSearch(evt: obj) {
+    query := ftxui.InputValue(search_input)
+    if (query == "") {
+        ftxui.SetText(status_text, "Status: empty query")
+        ftxui.SetText(result_text, "Result: nothing to process")
+        ftxui.SetText(log_text, "Search submitted with an empty query")
+    } else {
+        ftxui.SetText(status_text, "Status: processing")
+        ftxui.SetText(result_text, query)
+        ftxui.SetText(log_text, "Search submitted")
+    }
+}
+
+search_input = ftxui.OnChange(search_input, onInput)
+search_input = ftxui.OnEnter(search_input, onSearch)
+
+ui := ftxui.Border(ftxui.ContainerVertical([
+    ftxui.Text("Pinto21 FTXUI callback demo"),
+    ftxui.Text(""),
+    search_input,
+    ftxui.Text(""),
+    status_text,
+    result_text,
+    log_text,
+    ftxui.Text(""),
+    ftxui.Text("Press Enter in the input to submit"),
+    ftxui.Text("Press q or Esc to exit")
+]))
 
 ftxui.Render(screen, ui)
 ftxui.Loop(screen)
+
+@"search.value=%1", ftxui.InputValue(search_input)\
+@"status=%1", ftxui.TextValue(status_text)\
+@"result=%1", ftxui.TextValue(result_text)\
+@"log=%1", ftxui.TextValue(log_text)\
 ```
+
+Current event model:
+- callbacks can run while the `ScreenInteractive` loop is active
+- `OnChange(...)` is useful for live input updates
+- `OnEnter(...)` is the recommended submit mechanism for single-line input flows
+- `OnClick(...)` is available for buttons
+- after `Loop(screen)` you can still inspect widget state directly
+- `Event(node)` returns a small event object such as `{ type: "click", ... }`, `{ type: "change", ... }`, or `{ type: "none" }`
+- `DynamicText(...)` plus `SetText(...)` is the simplest way to reflect callback-driven state changes back into the UI
 
 Then run:
 
@@ -201,9 +279,24 @@ If the module loads but runtime calls fail:
 - check that the internal package name used by the Pinto21 wrapper matches the package name returned by the registry hook
 
 If rendering finishes immediately:
-- the current `Loop()` implementation prints a rendered frame once; it is not yet a full interactive event loop
-- prefer `screen := ftxui.ScreenInteractive()` followed by `ftxui.Render(screen, ui)` and `ftxui.Loop(screen)`
+- when Pinto21 is run in a non-interactive environment, `Loop()` falls back to a one-shot frame output
+- in a real terminal, prefer `screen := ftxui.ScreenInteractive()` followed by `ftxui.Render(screen, ui)` and `ftxui.Loop(screen)`
+
+Current interactive behavior:
+- `Loop()` runs an interactive FTXUI loop in a real terminal
+- press `q` or `Esc` to exit the current screen
+- use `Enter` inside a single-line `Input()` to trigger `OnEnter(...)`
 
 ## Current Scope
 
-The current bridge already supports real FTXUI `screen + dom` rendering. The next likely expansion is interactive `component` support on top of `ScreenInteractive()`.
+The current bridge already supports real FTXUI `screen + dom` rendering plus a first interactive component layer with:
+- `Button`
+- `Input`
+- `Checkbox`
+- `Menu`
+- `ContainerVertical`
+- `ContainerHorizontal`
+- callbacks through `OnClick`, `OnChange`, and `OnEnter`
+- state-driven text updates through `DynamicText` and `SetText`
+
+The next likely expansion is improving focus and navigation between interactive components and making button-driven flows as smooth as the input submit path.

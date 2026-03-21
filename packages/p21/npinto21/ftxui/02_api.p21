@@ -20,6 +20,12 @@ func Text(value: string) : obj {
     return node
 }
 
+func DynamicText(value: string) : obj {
+    node, err := ftxui_native.dynamic_text(value)
+    if (err != null) error(err)
+    return node
+}
+
 func VBox(items: array) : obj {
     node, err := ftxui_native.vbox(items)
     if (err != null) error(err)
@@ -30,6 +36,201 @@ func HBox(items: array) : obj {
     node, err := ftxui_native.hbox(items)
     if (err != null) error(err)
     return node
+}
+
+func Button(label: string) : obj {
+    node, err := ftxui_native.button(label)
+    if (err != null) error(err)
+    return node
+}
+
+func Input(value: string) : obj {
+    node, err := ftxui_native.input(value)
+    if (err != null) error(err)
+    return node
+}
+
+func Checkbox(label: string, checked: bool) : obj {
+    node, err := ftxui_native.checkbox(label, checked)
+    if (err != null) error(err)
+    return node
+}
+
+func Menu(items: array, selected: int) : obj {
+    node, err := ftxui_native.menu(items, selected)
+    if (err != null) error(err)
+    return node
+}
+
+func ContainerVertical(items: array) : obj {
+    node, err := ftxui_native.container_vertical(items)
+    if (err != null) error(err)
+    return node
+}
+
+func ContainerHorizontal(items: array) : obj {
+    node, err := ftxui_native.container_horizontal(items)
+    if (err != null) error(err)
+    return node
+}
+
+func WidgetKind(node: obj) : string {
+    kind, err := ftxui_native.widget_kind(node)
+    if (err != null) error(err)
+    return kind
+}
+
+func TextValue(node: obj) : string {
+    value, err := ftxui_native.text_value(node)
+    if (err != null) error(err)
+    return value
+}
+
+func SetText(node: obj, value: string) {
+    _, err := ftxui_native.set_text_value(node, value)
+    if (err != null) error(err)
+}
+
+func ButtonPressCount(node: obj) : int {
+    count, err := ftxui_native.button_press_count(node)
+    if (err != null) error(err)
+    return count
+}
+
+func ButtonWasPressed(node: obj) : bool {
+    pressed, err := ftxui_native.button_was_pressed(node)
+    if (err != null) error(err)
+    return pressed
+}
+
+func InputValue(node: obj) : string {
+    value, err := ftxui_native.input_value(node)
+    if (err != null) error(err)
+    return value
+}
+
+func InputChanged(node: obj) : bool {
+    changed, err := ftxui_native.input_changed(node)
+    if (err != null) error(err)
+    return changed
+}
+
+func CheckboxChecked(node: obj) : bool {
+    checked, err := ftxui_native.checkbox_checked(node)
+    if (err != null) error(err)
+    return checked
+}
+
+func CheckboxChanged(node: obj) : bool {
+    changed, err := ftxui_native.checkbox_changed(node)
+    if (err != null) error(err)
+    return changed
+}
+
+func MenuSelected(node: obj) : int {
+    selected, err := ftxui_native.menu_selected(node)
+    if (err != null) error(err)
+    return selected
+}
+
+func MenuSelectedLabel(node: obj) : string {
+    label, err := ftxui_native.menu_selected_label(node)
+    if (err != null) error(err)
+    return label
+}
+
+func MenuChanged(node: obj) : bool {
+    changed, err := ftxui_native.menu_changed(node)
+    if (err != null) error(err)
+    return changed
+}
+
+func OnClick(node: obj, handler: func) : obj {
+    _, err := ftxui_native.on_click(node, handler)
+    if (err != null) error(err)
+    return node
+}
+
+func OnChange(node: obj, handler: func) : obj {
+    _, err := ftxui_native.on_change(node, handler)
+    if (err != null) error(err)
+    return node
+}
+
+func OnEnter(node: obj, handler: func) : obj {
+    _, err := ftxui_native.on_enter(node, handler)
+    if (err != null) error(err)
+    return node
+}
+
+func Event(node: obj) : obj {
+    kind, kind_err := ftxui_native.widget_kind(node)
+    if (kind_err != null) error(kind_err)
+
+    if (kind == "ftxui.button") {
+        pressed, pressed_err := ftxui_native.button_was_pressed(node)
+        if (pressed_err != null) error(pressed_err)
+        if (pressed) {
+            count, count_err := ftxui_native.button_press_count(node)
+            if (count_err != null) error(count_err)
+            return {
+                type: "click",
+                source: node,
+                count: count
+            }
+        }
+        return { type: "none" }
+    }
+
+    if (kind == "ftxui.input") {
+        changed, changed_err := ftxui_native.input_changed(node)
+        if (changed_err != null) error(changed_err)
+        if (changed) {
+            value, value_err := ftxui_native.input_value(node)
+            if (value_err != null) error(value_err)
+            return {
+                type: "change",
+                source: node,
+                value: value
+            }
+        }
+        return { type: "none" }
+    }
+
+    if (kind == "ftxui.checkbox") {
+        changed, changed_err := ftxui_native.checkbox_changed(node)
+        if (changed_err != null) error(changed_err)
+        if (changed) {
+            checked, checked_err := ftxui_native.checkbox_checked(node)
+            if (checked_err != null) error(checked_err)
+            return {
+                type: "change",
+                source: node,
+                checked: checked
+            }
+        }
+        return { type: "none" }
+    }
+
+    if (kind == "ftxui.menu") {
+        changed, changed_err := ftxui_native.menu_changed(node)
+        if (changed_err != null) error(changed_err)
+        if (changed) {
+            selected, selected_err := ftxui_native.menu_selected(node)
+            if (selected_err != null) error(selected_err)
+            label, label_err := ftxui_native.menu_selected_label(node)
+            if (label_err != null) error(label_err)
+            return {
+                type: "change",
+                source: node,
+                selected: selected,
+                label: label
+            }
+        }
+        return { type: "none" }
+    }
+
+    return { type: "none" }
 }
 
 func Border(node: obj) : obj {

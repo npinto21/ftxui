@@ -4,9 +4,66 @@ use p21.npinto21.ftxui
 
 @"Module=%ftxui.Version, upstream=%ftxui.Upstream"\
 
+func onRun(evt: obj) {
+    @"callback.run count=%evt.count"\
+}
+
+func onInput(evt: obj) {
+    @"callback.input value=%evt.value"\
+}
+
+func onCheckbox(evt: obj) {
+    @"callback.checkbox checked=%evt.checked"\
+}
+
+func onMenu(evt: obj) {
+    @"callback.menu selected=%evt.selected, label=%evt.label"\
+}
+
 screen := ftxui.ScreenInteractive()
-txt := ftxui.Text("Hello FTXUI")
-ui := ftxui.Border(ftxui.VBox([txt]))
+header := ftxui.Border(ftxui.VBox([
+    ftxui.Text("Hello FTXUI"),
+    ftxui.Text("Interactive component demo")
+]))
+run_button := ftxui.OnClick(ftxui.Button("Run"), onRun)
+cancel_button := ftxui.Button("Cancel")
+actions := ftxui.Border(ftxui.ContainerHorizontal([
+    run_button,
+    cancel_button
+]))
+search_input := ftxui.OnChange(ftxui.Input("Search..."), onInput)
+live_checkbox := ftxui.OnChange(ftxui.Checkbox("Enable live mode", true), onCheckbox)
+view_menu := ftxui.OnChange(ftxui.Menu(["Overview", "Settings", "Logs"], 0), onMenu)
+controls := ftxui.Border(ftxui.ContainerVertical([
+    search_input,
+    live_checkbox,
+    view_menu
+]))
+ui := ftxui.VBox([
+    header,
+    ftxui.Text(""),
+    actions,
+    ftxui.Text(""),
+    controls,
+    ftxui.Text(""),
+    ftxui.Text("Press q, Esc or Enter to leave the loop")
+])
 
 ftxui.Render(screen, ui)
 ftxui.Loop(screen)
+
+run_evt := ftxui.Event(run_button)
+input_evt := ftxui.Event(search_input)
+checkbox_evt := ftxui.Event(live_checkbox)
+menu_evt := ftxui.Event(view_menu)
+
+@"run.count=%1", ftxui.ButtonPressCount(run_button)\
+@"cancel.count=%1", ftxui.ButtonPressCount(cancel_button)\
+@"input.value=%1", ftxui.InputValue(search_input)\
+@"checkbox.checked=%1", ftxui.CheckboxChecked(live_checkbox)\
+@"menu.selected=%1", ftxui.MenuSelected(view_menu)\
+@"menu.label=%1", ftxui.MenuSelectedLabel(view_menu)\
+@"run.event=%run_evt.type"\
+@"input.event=%input_evt.type"\
+@"checkbox.event=%checkbox_evt.type"\
+@"menu.event=%menu_evt.type"\

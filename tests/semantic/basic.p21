@@ -2,6 +2,35 @@ package p21
 
 use p21.npinto21.ftxui
 
-app := ftxui.App()
-txt := ftxui.Text("Hello")
-ui := ftxui.Border(ftxui.VBox([txt]))
+func onClick(evt: obj) {
+}
+
+func onChange(evt: obj) {
+}
+
+func onEnter(evt: obj) {
+}
+
+screen := ftxui.ScreenInteractive()
+status := ftxui.DynamicText("idle")
+menu := ftxui.Menu(["Home", "Settings", "Exit"], 0)
+controls := ftxui.ContainerVertical([
+    ftxui.OnClick(ftxui.Button("Save"), onClick),
+    ftxui.OnChange(ftxui.Input("Type here"), onChange),
+    ftxui.OnEnter(ftxui.Input("Submit here"), onEnter),
+    ftxui.OnChange(ftxui.Checkbox("Enable feature", true), onChange),
+    ftxui.OnChange(menu, onChange)
+])
+ui := ftxui.VBox([
+    status,
+    ftxui.Text(""),
+    ftxui.Border(controls)
+])
+ftxui.SetText(status, "ready")
+text_value := ftxui.TextValue(status)
+count := ftxui.ButtonPressCount(ftxui.Button("Run"))
+value := ftxui.InputValue(ftxui.Input("Type here"))
+checked := ftxui.CheckboxChecked(ftxui.Checkbox("Enable feature", true))
+selected := ftxui.MenuSelected(menu)
+label := ftxui.MenuSelectedLabel(menu)
+evt := ftxui.Event(menu)
