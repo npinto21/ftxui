@@ -35,6 +35,7 @@ p21_ftxui_result p21_ftxui_bold(void *node_handle);
 void p21_ftxui_set_on_click(void *handle, p21_ftxui_event_callback callback, void *user_data);
 void p21_ftxui_set_on_change(void *handle, p21_ftxui_event_callback callback, void *user_data);
 void p21_ftxui_set_on_enter(void *handle, p21_ftxui_event_callback callback, void *user_data);
+void p21_ftxui_set_on_key(void *handle, const char *key_name, p21_ftxui_event_callback callback, void *user_data);
 const char *p21_ftxui_widget_kind(void *handle);
 const char *p21_ftxui_text_value(void *handle);
 void p21_ftxui_set_text_value(void *handle, const char *value);
@@ -49,6 +50,7 @@ const char *p21_ftxui_menu_selected_label(void *handle);
 int p21_ftxui_menu_changed(void *handle);
 p21_ftxui_result p21_ftxui_border(void *node_handle);
 p21_ftxui_result p21_ftxui_render(void *app_handle, void *node_handle);
+p21_ftxui_result p21_ftxui_stop(void *app_handle);
 p21_ftxui_result p21_ftxui_loop(void *app_handle);
 
 #ifdef __cplusplus

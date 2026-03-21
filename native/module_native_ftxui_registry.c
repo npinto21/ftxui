@@ -22,6 +22,7 @@ static const NativeFuncSpec FTXUI_MODULE_FUNCS[] = {
     { "on_click", 2, { TYPE_OBJ, TYPE_FUNC }, 0, TYPE_INT, 1, NATIVE_FUNC_NONE },
     { "on_change", 2, { TYPE_OBJ, TYPE_FUNC }, 0, TYPE_INT, 1, NATIVE_FUNC_NONE },
     { "on_enter", 2, { TYPE_OBJ, TYPE_FUNC }, 0, TYPE_INT, 1, NATIVE_FUNC_NONE },
+    { "on_key", 3, { TYPE_OBJ, TYPE_STRING, TYPE_FUNC }, 0, TYPE_INT, 1, NATIVE_FUNC_NONE },
     { "widget_kind", 1, { TYPE_OBJ }, 1, TYPE_STRING, 1, NATIVE_FUNC_NONE },
     { "text_value", 1, { TYPE_OBJ }, 1, TYPE_STRING, 1, NATIVE_FUNC_NONE },
     { "set_text_value", 2, { TYPE_OBJ, TYPE_STRING }, 0, TYPE_INT, 1, NATIVE_FUNC_NONE },
@@ -36,6 +37,7 @@ static const NativeFuncSpec FTXUI_MODULE_FUNCS[] = {
     { "menu_changed", 1, { TYPE_OBJ }, 1, TYPE_BOOL, 1, NATIVE_FUNC_NONE },
     { "border", 1, { TYPE_OBJ }, 1, TYPE_OBJ, 1, NATIVE_FUNC_NONE },
     { "render", 2, { TYPE_OBJ, TYPE_OBJ }, 0, TYPE_INT, 1, NATIVE_FUNC_NONE },
+    { "stop", 1, { TYPE_OBJ }, 0, TYPE_INT, 1, NATIVE_FUNC_NONE },
     { "loop", 1, { TYPE_OBJ }, 0, TYPE_INT, 1, NATIVE_FUNC_NONE },
 };
 

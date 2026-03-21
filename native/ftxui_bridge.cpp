@@ -45,6 +45,12 @@ struct p21_ftxui_handle {
     void *on_change_user_data = nullptr;
     p21_ftxui_event_callback on_enter = nullptr;
     void *on_enter_user_data = nullptr;
+    struct KeyBinding {
+        std::string key;
+        p21_ftxui_event_callback callback = nullptr;
+        void *user_data = nullptr;
+    };
+    std::vector<KeyBinding> key_bindings;
     std::string rendered;
 };
 
@@ -138,6 +144,113 @@ static p21_ftxui_handle *new_component_handle(void) {
     handle->kind = P21FTXUIHandleKind::Component;
     handle->widget_kind = "ftxui.component";
     return handle;
+}
+
+static std::string normalize_key_name(const char *name) {
+    std::string value = name ? name : "";
+    for (char &ch : value) {
+        if (ch >= 'A' && ch <= 'Z') {
+            ch = (char)(ch - 'A' + 'a');
+        }
+    }
+    return value;
+}
+
+static bool event_to_key_name(Event event, std::string *out) {
+    if (!out) {
+        return false;
+    }
+    if (event == Event::Escape) {
+        *out = "esc";
+        return true;
+    }
+    if (event == Event::Return) {
+        *out = "enter";
+        return true;
+    }
+    if (event == Event::Tab) {
+        *out = "tab";
+        return true;
+    }
+    if (event == Event::ArrowUp) {
+        *out = "up";
+        return true;
+    }
+    if (event == Event::ArrowDown) {
+        *out = "down";
+        return true;
+    }
+    if (event == Event::ArrowLeft) {
+        *out = "left";
+        return true;
+    }
+    if (event == Event::ArrowRight) {
+        *out = "right";
+        return true;
+    }
+    if (event == Event::F1) {
+        *out = "f1";
+        return true;
+    }
+    if (event == Event::F2) {
+        *out = "f2";
+        return true;
+    }
+    if (event == Event::F3) {
+        *out = "f3";
+        return true;
+    }
+    if (event == Event::F4) {
+        *out = "f4";
+        return true;
+    }
+    if (event == Event::F5) {
+        *out = "f5";
+        return true;
+    }
+    if (event == Event::F6) {
+        *out = "f6";
+        return true;
+    }
+    if (event == Event::F7) {
+        *out = "f7";
+        return true;
+    }
+    if (event == Event::F8) {
+        *out = "f8";
+        return true;
+    }
+    if (event == Event::F9) {
+        *out = "f9";
+        return true;
+    }
+    if (event == Event::F10) {
+        *out = "f10";
+        return true;
+    }
+    if (event == Event::F11) {
+        *out = "f11";
+        return true;
+    }
+    if (event == Event::F12) {
+        *out = "f12";
+        return true;
+    }
+    return false;
+}
+
+static bool dispatch_key_binding(p21_ftxui_handle *handle, Event event) {
+    std::string key_name;
+    if (!handle || !event_to_key_name(event, &key_name)) {
+        return false;
+    }
+    for (const auto &binding : handle->key_bindings) {
+        if (binding.key == key_name && binding.callback) {
+            binding.callback(binding.user_data, handle);
+            return true;
+        }
+    }
+    return false;
 }
 
 static bool append_renderable_element(Elements *elements, p21_ftxui_handle *child) {
@@ -449,6 +562,27 @@ extern "C" void p21_ftxui_set_on_enter(void *handle, p21_ftxui_event_callback ca
     widget->on_enter_user_data = user_data;
 }
 
+extern "C" void p21_ftxui_set_on_key(void *handle, const char *key_name, p21_ftxui_event_callback callback, void *user_data) {
+    auto *widget = typed_handle(handle, P21FTXUIHandleKind::Target);
+    std::string normalized;
+    if (!widget || !callback) {
+        return;
+    }
+    normalized = normalize_key_name(key_name);
+    for (auto &binding : widget->key_bindings) {
+        if (binding.key == normalized) {
+            binding.callback = callback;
+            binding.user_data = user_data;
+            return;
+        }
+    }
+    p21_ftxui_handle::KeyBinding binding;
+    binding.key = normalized;
+    binding.callback = callback;
+    binding.user_data = user_data;
+    widget->key_bindings.push_back(std::move(binding));
+}
+
 extern "C" p21_ftxui_result p21_ftxui_border(void *node_handle) {
     auto *node = static_cast<p21_ftxui_handle *>(node_handle);
     if (!node) {
@@ -500,6 +634,18 @@ extern "C" p21_ftxui_result p21_ftxui_render(void *app_handle, void *node_handle
     return ok_void();
 }
 
+extern "C" p21_ftxui_result p21_ftxui_stop(void *app_handle) {
+    auto *target = static_cast<p21_ftxui_handle *>(app_handle);
+    if (!target || target->kind != P21FTXUIHandleKind::Target) {
+        return make_error("stop requires a valid app or screen target");
+    }
+    if (target->screen) {
+        auto exit_loop = target->screen->ExitLoopClosure();
+        exit_loop();
+    }
+    return ok_void();
+}
+
 extern "C" p21_ftxui_result p21_ftxui_loop(void *app_handle) {
     auto *target = static_cast<p21_ftxui_handle *>(app_handle);
     if (!target || target->kind != P21FTXUIHandleKind::Target) {
@@ -519,6 +665,9 @@ extern "C" p21_ftxui_result p21_ftxui_loop(void *app_handle) {
             });
         }
         component |= ftxui::CatchEvent([&](Event event) {
+            if (dispatch_key_binding(target, event)) {
+                return true;
+            }
             if (event == Event::Character('q') ||
                 event == Event::Escape) {
                 exit_loop();

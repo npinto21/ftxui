@@ -181,6 +181,12 @@ func OnEnter(node: obj, handler: func) : obj {
     return node
 }
 
+func OnKey(node: obj, key: string, handler: func) : obj {
+    _, err := ftxui_native.on_key(node, key, handler)
+    if (err != null) error(err)
+    return node
+}
+
 func Event(node: obj) : obj {
     kind, kind_err := ftxui_native.widget_kind(node)
     if (kind_err != null) error(kind_err)
@@ -259,6 +265,11 @@ func Border(node: obj) : obj {
 
 func Render(app_handle: obj, node: obj) {
     _, err := ftxui_native.render(app_handle, node)
+    if (err != null) error(err)
+}
+
+func Stop(app_handle: obj) {
+    _, err := ftxui_native.stop(app_handle)
     if (err != null) error(err)
 }
 

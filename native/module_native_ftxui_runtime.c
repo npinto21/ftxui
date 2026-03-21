@@ -8,7 +8,8 @@
 typedef struct {
     ModuleNativeHostApi host;
     Value handler;
-    char *mode;
+    char *event_type;
+    char *event_key;
 } FTXUICallbackBinding;
 
 static char *copy_text(const char *text) {
@@ -135,13 +136,15 @@ static int parse_string_array(Value array_value, char ***out_items, int *out_cou
     return 1;
 }
 
-static Value make_event_value_from_handle(const char *mode, void *handle) {
+static Value make_event_value_from_handle(const char *event_type, const char *event_key, void *handle) {
     char **keys;
     Value *values;
     int count = 2;
     const char *kind = p21_ftxui_widget_kind(handle);
 
-    if (strcmp(mode, "click") == 0 || strcmp(mode, "enter") == 0) {
+    if (strcmp(event_type, "key") == 0) {
+        count = 3;
+    } else if (strcmp(event_type, "click") == 0 || strcmp(event_type, "enter") == 0) {
         count = 3;
     } else if (strcmp(kind, "ftxui.input") == 0) {
         count = 3;
@@ -154,11 +157,14 @@ static Value make_event_value_from_handle(const char *mode, void *handle) {
     keys = calloc((size_t)count, sizeof(char *));
     values = calloc((size_t)count, sizeof(Value));
     keys[0] = copy_text("type");
-    values[0] = make_string_copy_local(mode);
+    values[0] = make_string_copy_local(event_type);
     keys[1] = copy_text("kind");
     values[1] = make_string_copy_local(kind ? kind : "");
 
-    if (strcmp(mode, "click") == 0 || strcmp(mode, "enter") == 0) {
+    if (strcmp(event_type, "key") == 0) {
+        keys[2] = copy_text("key");
+        values[2] = make_string_copy_local(event_key ? event_key : "");
+    } else if (strcmp(event_type, "click") == 0 || strcmp(event_type, "enter") == 0) {
         keys[2] = copy_text("count");
         values[2] = make_int_local(p21_ftxui_button_press_count(handle));
     } else if (strcmp(kind, "ftxui.input") == 0) {
@@ -187,7 +193,7 @@ static void ftxui_callback_invoke(void *user_data, void *handle) {
         return;
     }
 
-    event_arg = make_event_value_from_handle(binding->mode, handle);
+    event_arg = make_event_value_from_handle(binding->event_type, binding->event_key, handle);
     result_value = make_void_local();
     error_value = make_void_local();
 
@@ -295,7 +301,7 @@ int p21_module_ftxui_invoke(
         binding = calloc(1, sizeof(FTXUICallbackBinding));
         binding->host = *host;
         binding->handler = host->copy_value(args[1]);
-        binding->mode = copy_text("click");
+        binding->event_type = copy_text("click");
         p21_ftxui_set_on_click(parse_handle_from_object(args[0]), ftxui_callback_invoke, binding);
         return 1;
     } else if (strcmp(func_name, "on_change") == 0) {
@@ -307,7 +313,7 @@ int p21_module_ftxui_invoke(
         binding = calloc(1, sizeof(FTXUICallbackBinding));
         binding->host = *host;
         binding->handler = host->copy_value(args[1]);
-        binding->mode = copy_text("change");
+        binding->event_type = copy_text("change");
         p21_ftxui_set_on_change(parse_handle_from_object(args[0]), ftxui_callback_invoke, binding);
         return 1;
     } else if (strcmp(func_name, "on_enter") == 0) {
@@ -319,8 +325,21 @@ int p21_module_ftxui_invoke(
         binding = calloc(1, sizeof(FTXUICallbackBinding));
         binding->host = *host;
         binding->handler = host->copy_value(args[1]);
-        binding->mode = copy_text("enter");
+        binding->event_type = copy_text("enter");
         p21_ftxui_set_on_enter(parse_handle_from_object(args[0]), ftxui_callback_invoke, binding);
+        return 1;
+    } else if (strcmp(func_name, "on_key") == 0) {
+        FTXUICallbackBinding *binding;
+        if (!host) {
+            result->error = "host API not available for on_key";
+            return 1;
+        }
+        binding = calloc(1, sizeof(FTXUICallbackBinding));
+        binding->host = *host;
+        binding->handler = host->copy_value(args[2]);
+        binding->event_type = copy_text("key");
+        binding->event_key = copy_text(args[1].as.string);
+        p21_ftxui_set_on_key(parse_handle_from_object(args[0]), args[1].as.string, ftxui_callback_invoke, binding);
         return 1;
     } else if (strcmp(func_name, "widget_kind") == 0) {
         const char *kind = p21_ftxui_widget_kind(parse_handle_from_object(args[0]));
@@ -378,6 +397,8 @@ int p21_module_ftxui_invoke(
         result->kind = "ftxui.border";
     } else if (strcmp(func_name, "render") == 0) {
         bridge_result = p21_ftxui_render(parse_handle_from_object(args[0]), parse_handle_from_object(args[1]));
+    } else if (strcmp(func_name, "stop") == 0) {
+        bridge_result = p21_ftxui_stop(parse_handle_from_object(args[0]));
     } else if (strcmp(func_name, "loop") == 0) {
         bridge_result = p21_ftxui_loop(parse_handle_from_object(args[0]));
     } else {
