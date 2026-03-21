@@ -22,6 +22,8 @@ struct p21_ftxui_handle {
     std::string rendered;
 };
 
+static std::string g_last_rendered_frame;
+
 static p21_ftxui_result ok_element(Element element) {
     p21_ftxui_result result;
     p21_ftxui_handle *handle = new p21_ftxui_handle();
@@ -124,6 +126,7 @@ extern "C" p21_ftxui_result p21_ftxui_render(void *app_handle, void *node_handle
     );
     Render(screen, node->element);
     target->rendered = screen.ToString();
+    g_last_rendered_frame = target->rendered;
     return ok_void();
 }
 
@@ -134,6 +137,8 @@ extern "C" p21_ftxui_result p21_ftxui_loop(void *app_handle) {
     }
     if (!target->rendered.empty()) {
         fputs(target->rendered.c_str(), stdout);
+    } else if (!g_last_rendered_frame.empty()) {
+        fputs(g_last_rendered_frame.c_str(), stdout);
     }
     return ok_void();
 }
