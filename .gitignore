@@ -1,0 +1,10 @@
+.p21/
+build/
+dist/
+vendor/
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+.DS_Store

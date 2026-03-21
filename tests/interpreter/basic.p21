@@ -1,0 +1,12 @@
+package p21
+
+use p21.npinto21.ftxui
+
+@"Module=%ftxui.Version, upstream=%ftxui.Upstream"\
+
+app := ftxui.App()
+txt := ftxui.Text("Hello FTXUI")
+ui := ftxui.Border(ftxui.VBox([txt]))
+
+ftxui.Render(app, ui)
+ftxui.Loop(app)

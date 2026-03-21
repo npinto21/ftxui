@@ -1,0 +1,7 @@
+package p21
+
+use p21.npinto21.ftxui
+
+app := ftxui.App()
+txt := ftxui.Text("Hello")
+ui := ftxui.Border(ftxui.VBox([txt]))

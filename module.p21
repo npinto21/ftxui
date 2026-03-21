@@ -1,0 +1,18 @@
+module p21@npinto21/ftxui@v1
+
+repository github npinto21/ftxui
+exports p21.npinto21.ftxui
+upstream github ArthurSonzogni/FTXUI @ v6.1.9
+
+native registry native/module_native_ftxui_registry.c
+native runtime native/module_native_ftxui_runtime.c
+bridge cpp native/ftxui_bridge.cpp
+
+build include native
+build include .p21/upstreams/github/ArthurSonzogni/FTXUI/v6.1.9/include
+build include .p21/upstreams/github/ArthurSonzogni/FTXUI/v6.1.9/src
+build source native/module_native_ftxui_registry.c
+build source native/module_native_ftxui_runtime.c
+build source native/ftxui_bridge.cpp
+build glob .p21/upstreams/github/ArthurSonzogni/FTXUI/v6.1.9/src/ftxui/screen/*.cpp
+build glob .p21/upstreams/github/ArthurSonzogni/FTXUI/v6.1.9/src/ftxui/dom/*.cpp

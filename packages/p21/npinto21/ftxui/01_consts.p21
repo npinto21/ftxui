@@ -1,0 +1,4 @@
+package p21.npinto21.ftxui
+
+const Version : string = "v1"
+const Upstream : string = "FTXUI v6.1.9"

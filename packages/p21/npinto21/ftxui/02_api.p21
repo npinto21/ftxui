@@ -1,0 +1,49 @@
+package p21.npinto21.ftxui
+
+use ftxui_native
+
+func App() : obj {
+    app, err := ftxui_native.app_create()
+    if (err != null) error(err)
+    return app
+}
+
+func ScreenInteractive() : obj {
+    screen, err := ftxui_native.screen_interactive()
+    if (err != null) error(err)
+    return screen
+}
+
+func Text(value: string) : obj {
+    node, err := ftxui_native.text(value)
+    if (err != null) error(err)
+    return node
+}
+
+func VBox(items: array) : obj {
+    node, err := ftxui_native.vbox(items)
+    if (err != null) error(err)
+    return node
+}
+
+func HBox(items: array) : obj {
+    node, err := ftxui_native.hbox(items)
+    if (err != null) error(err)
+    return node
+}
+
+func Border(node: obj) : obj {
+    bordered, err := ftxui_native.border(node)
+    if (err != null) error(err)
+    return bordered
+}
+
+func Render(app_handle: obj, node: obj) {
+    _, err := ftxui_native.render(app_handle, node)
+    if (err != null) error(err)
+}
+
+func Loop(app_handle: obj) {
+    _, err := ftxui_native.loop(app_handle)
+    if (err != null) error(err)
+}

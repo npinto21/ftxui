@@ -1,0 +1,15 @@
+#ifndef P21_MODULE_NATIVE_FTXUI_HOOKS_H
+#define P21_MODULE_NATIVE_FTXUI_HOOKS_H
+
+#include "native/module_native_hooks.h"
+
+const NativePackageSpec *p21_module_ftxui_find_package(const char *path);
+int p21_module_ftxui_invoke(
+    const char *package_path,
+    const char *func_name,
+    Value *args,
+    int arg_count,
+    ModuleNativeInvokeResult *result
+);
+
+#endif
