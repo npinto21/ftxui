@@ -13,6 +13,7 @@
 #include <unistd.h>
 
 using ftxui::Component;
+using ftxui::Color;
 using ftxui::Element;
 using ftxui::Elements;
 using ftxui::Event;
@@ -153,6 +154,54 @@ static bool append_renderable_element(Elements *elements, p21_ftxui_handle *chil
         return true;
     }
     return false;
+}
+
+static Color parse_color_name(const char *name) {
+    std::string value = name ? name : "";
+    for (char &ch : value) {
+        if (ch >= 'A' && ch <= 'Z') {
+            ch = (char)(ch - 'A' + 'a');
+        }
+    }
+
+    if (value == "black") return Color::Black;
+    if (value == "white") return Color::White;
+    if (value == "red") return Color::Red;
+    if (value == "green") return Color::Green;
+    if (value == "blue") return Color::Blue;
+    if (value == "yellow") return Color::Yellow;
+    if (value == "cyan") return Color::Cyan;
+    if (value == "magenta") return Color::Magenta;
+    if (value == "gray" || value == "grey") return Color::GrayDark;
+    if (value == "lightgray" || value == "lightgrey") return Color::GrayLight;
+    if (value == "orange") return Color::Orange1;
+    if (value == "purple") return Color::Purple;
+    if (value == "pink") return Color::Pink1;
+    if (value == "navy") return Color::DeepSkyBlue1;
+    if (value == "teal") return Color::Cyan1;
+    if (value == "lime") return Color::GreenLight;
+    return Color::Default;
+}
+
+static p21_ftxui_result decorate_node(void *node_handle, const std::function<Element(Element)> &decorate) {
+    auto *node = static_cast<p21_ftxui_handle *>(node_handle);
+    if (!node) {
+        return make_error("decorator requires a valid node");
+    }
+    if (node->kind == P21FTXUIHandleKind::Element && node->element) {
+        return ok_element(decorate(node->element));
+    }
+    if (node->kind == P21FTXUIHandleKind::Component && node->component) {
+        Component component = node->component;
+        p21_ftxui_result result = ok_component(Renderer(component, [component, decorate] {
+            return decorate(component->Render());
+        }));
+        if (result.handle) {
+            static_cast<p21_ftxui_handle *>(result.handle)->widget_kind = node->widget_kind;
+        }
+        return result;
+    }
+    return make_error("decorator requires a valid node");
 }
 
 static Component container_component_from_list(void *items_handle, bool vertical) {
@@ -351,6 +400,26 @@ extern "C" p21_ftxui_result p21_ftxui_container_horizontal(void *items_handle) {
         return make_error("container_horizontal requires valid renderable nodes");
     }
     return ok_component(component);
+}
+
+extern "C" p21_ftxui_result p21_ftxui_color(void *node_handle, const char *name) {
+    Color color = parse_color_name(name);
+    return decorate_node(node_handle, [color](Element element) {
+        return element | ftxui::color(color);
+    });
+}
+
+extern "C" p21_ftxui_result p21_ftxui_bg_color(void *node_handle, const char *name) {
+    Color color = parse_color_name(name);
+    return decorate_node(node_handle, [color](Element element) {
+        return element | ftxui::bgcolor(color);
+    });
+}
+
+extern "C" p21_ftxui_result p21_ftxui_bold(void *node_handle) {
+    return decorate_node(node_handle, [](Element element) {
+        return element | ftxui::bold;
+    });
 }
 
 extern "C" void p21_ftxui_set_on_click(void *handle, p21_ftxui_event_callback callback, void *user_data) {

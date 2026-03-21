@@ -74,6 +74,24 @@ func ContainerHorizontal(items: array) : obj {
     return node
 }
 
+func Color(node: obj, name: string) : obj {
+    colored, err := ftxui_native.color(node, name)
+    if (err != null) error(err)
+    return colored
+}
+
+func BgColor(node: obj, name: string) : obj {
+    colored, err := ftxui_native.bg_color(node, name)
+    if (err != null) error(err)
+    return colored
+}
+
+func Bold(node: obj) : obj {
+    styled, err := ftxui_native.bold(node)
+    if (err != null) error(err)
+    return styled
+}
+
 func WidgetKind(node: obj) : string {
     kind, err := ftxui_native.widget_kind(node)
     if (err != null) error(err)

@@ -277,6 +277,15 @@ int p21_module_ftxui_invoke(
         list = make_handle_list_from_array(args[0], &allocated_items);
         bridge_result = p21_ftxui_container_horizontal(&list);
         result->kind = "ftxui.container_horizontal";
+    } else if (strcmp(func_name, "color") == 0) {
+        bridge_result = p21_ftxui_color(parse_handle_from_object(args[0]), args[1].as.string);
+        result->kind = "ftxui.color";
+    } else if (strcmp(func_name, "bg_color") == 0) {
+        bridge_result = p21_ftxui_bg_color(parse_handle_from_object(args[0]), args[1].as.string);
+        result->kind = "ftxui.bg_color";
+    } else if (strcmp(func_name, "bold") == 0) {
+        bridge_result = p21_ftxui_bold(parse_handle_from_object(args[0]));
+        result->kind = "ftxui.bold";
     } else if (strcmp(func_name, "on_click") == 0) {
         FTXUICallbackBinding *binding;
         if (!host) {
