@@ -163,6 +163,29 @@ func MenuChanged(node: obj) : bool {
     return changed
 }
 
+func HasError(err: obj) : bool {
+    return err != null
+}
+
+func ErrorKind(err: obj) : string {
+    if (err == null) return ""
+    return err.kind
+}
+
+func ErrorMessage(err: obj) : string {
+    if (err == null) return ""
+    return err.message
+}
+
+func ErrorSource(err: obj) : string {
+    if (err == null) return ""
+    return err.source
+}
+
+func Raise(err: obj) {
+    if (err != null) error(err)
+}
+
 func OnClick(node: obj, handler: func) : obj {
     _, err := ftxui_native.on_click(node, handler)
     if (err != null) error(err)

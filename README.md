@@ -4,6 +4,18 @@
 
 The current bridge targets FTXUI `v6.1.9`.
 
+## Host integration context
+
+Inside the Pinto21 workspace, the host-side module infrastructure now lives in:
+
+- `src/modules/manifest.*`
+- `src/modules/package_resolver.*`
+- `src/modules/native/module_native_*`
+- `src/modules/native/core_native_packages.*`
+- `src/cli/mod_main.c`
+
+This module is loaded by that host infrastructure. The module itself owns the package API, bridge code, and native runtime hooks under `native/`.
+
 ## What This Module Provides
 
 Public package:
@@ -30,16 +42,26 @@ Current public API:
 - `CheckboxChanged(node)`
 - `TextValue(node)`
 - `SetText(node, value)`
+- `Color(node, name)`
+- `BgColor(node, name)`
+- `Bold(node)`
 - `OnClick(node, handler)`
 - `OnChange(node, handler)`
 - `OnEnter(node, handler)`
+- `OnKey(node, key, handler)`
 - `Event(node)`
 - `WidgetKind(node)`
 - `MenuSelected(node)`
 - `MenuSelectedLabel(node)`
 - `MenuChanged(node)`
+- `HasError(err)`
+- `ErrorKind(err)`
+- `ErrorMessage(err)`
+- `ErrorSource(err)`
+- `Raise(err)`
 - `Border(node)`
 - `Render(app, node)`
+- `Stop(app)`
 - `Loop(app)`
 
 Current public constants:
@@ -50,9 +72,11 @@ Current render model:
 - `App()` and `ScreenInteractive()` both produce valid render targets for the current bridge
 - `Text()`, `VBox()`, and `HBox()` are DOM-oriented building blocks
 - `DynamicText()` is a mutable text node for simple state-driven rerendering
+- `Color()`, `BgColor()`, and `Bold()` provide basic visual styling
 - `Button()`, `Input()`, `Checkbox()`, `Menu()`, `ContainerVertical()`, and `ContainerHorizontal()` are component-oriented building blocks
 - `Border()` and `Render()` accept both DOM nodes and interactive components
 - `Loop(target)` starts a real `ScreenInteractive` loop when running in a real terminal
+- `OnKey(target, key, handler)` binds global hotkeys on a screen target
 - in non-interactive environments, `Loop(target)` falls back to printing the most recently rendered frame once
 - for clarity, prefer using the same target for both `Render(...)` and `Loop(...)`
 - `Input()` is configured as single-line input in the current bridge
@@ -122,9 +146,23 @@ Current event model:
 - `OnChange(...)` is useful for live input updates
 - `OnEnter(...)` is the recommended submit mechanism for single-line input flows
 - `OnClick(...)` is available for buttons
+- `OnKey(...)` is available for screen-level hotkeys such as `f1`, `f2`, `f3`, and `esc`
 - after `Loop(screen)` you can still inspect widget state directly
 - `Event(node)` returns a small event object such as `{ type: "click", ... }`, `{ type: "change", ... }`, or `{ type: "none" }`
 - `DynamicText(...)` plus `SetText(...)` is the simplest way to reflect callback-driven state changes back into the UI
+
+Current runtime/native error model:
+- runtime and native failures now use a structured error object instead of an untyped error value
+- current stable fields are:
+  - `kind`
+  - `message`
+  - `source`
+- the wrapper exposes:
+  - `HasError(err)`
+  - `ErrorKind(err)`
+  - `ErrorMessage(err)`
+  - `ErrorSource(err)`
+  - `Raise(err)`
 
 Then run:
 
@@ -160,7 +198,7 @@ The high-level flow is:
 6. The native bridge and required upstream C++ sources are compiled into:
    `.p21/build/module_native.dylib` on macOS
    `.p21/build/module_native.so` on Linux
-7. During semantic analysis and runtime execution, Pinto21 loads that dynamic library with the module-native loader.
+7. During semantic analysis and runtime execution, Pinto21 loads that dynamic library with the module-native loader in `src/modules/native/`.
 8. The loader asks the module for its registry and runtime hooks, then resolves internal packages like `ftxui_native`.
 
 This means the core Pinto21 runtime does not need to link FTXUI directly.
@@ -286,6 +324,7 @@ Current interactive behavior:
 - `Loop()` runs an interactive FTXUI loop in a real terminal
 - press `q` or `Esc` to exit the current screen
 - use `Enter` inside a single-line `Input()` to trigger `OnEnter(...)`
+- use `OnKey(screen, "f1", ...)`, `OnKey(screen, "f2", ...)`, etc. for global hotkeys
 
 ## Current Scope
 
@@ -296,7 +335,8 @@ The current bridge already supports real FTXUI `screen + dom` rendering plus a f
 - `Menu`
 - `ContainerVertical`
 - `ContainerHorizontal`
-- callbacks through `OnClick`, `OnChange`, and `OnEnter`
+- callbacks through `OnClick`, `OnChange`, `OnEnter`, and `OnKey`
+- basic styling through `Color`, `BgColor`, and `Bold`
 - state-driven text updates through `DynamicText` and `SetText`
 
 The next likely expansion is improving focus and navigation between interactive components and making button-driven flows as smooth as the input submit path.

@@ -4,6 +4,8 @@ repository github npinto21/ftxui
 exports p21.npinto21.ftxui
 upstream github ArthurSonzogni/FTXUI @ v6.1.9
 
+native dep sdl2 optional
+
 native registry native/module_native_ftxui_registry.c
 native runtime native/module_native_ftxui_runtime.c
 bridge cpp native/ftxui_bridge.cpp
